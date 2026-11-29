@@ -1,0 +1,11 @@
+*.exe
+*.fossil
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.pdf
+*.bat
+*.cmd

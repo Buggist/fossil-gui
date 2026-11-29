@@ -1,0 +1,12 @@
+﻿# Fossil GUI 运行依赖
+#
+# 只需要这一个第三方包：界面是纯 HTML/CSS/JS，历史数据用 Python 自带的
+# sqlite3 直接读 .fossil 仓库文件，版本操作全部调用本目录里的 tools/fossil.exe。
+#
+# 安装（在本工具目录里，使用独立的虚拟环境，不污染系统 Python）：
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# 要求 Python 3.10 或更新（代码里用了 X | None 这类新式类型标注）。
+
+pywebview==6.2.1

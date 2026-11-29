@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fossil 版本管理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232C6BB3%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27sans-serif%27 font-size=%2719%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="i-status" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4" fill="currentColor"/><circle cx="6" cy="18" r="2.4" fill="currentColor"/><path d="M6 8.5v7M6 12h8a2.5 2.5 0 0 0 0-5H9" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="7" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="7" cy="18.5" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="17" cy="9" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M7 7.7v8.6M9.1 8.4c2.4 1.6 5.5 1.3 5.5-1.6M17 11.2c0 4-4 3.2-6.4 5" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 11.5V5a1 1 0 0 1 1-1h6.5L20 12.5 12.5 20z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="8.2" cy="8.2" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.6 5.7M4 12a8 8 0 0 1 13.6-5.7" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M17.6 3.2v3.3h-3.3M6.4 20.8v-3.3h3.3" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l8.5 15H3.5z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 9.5v4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h7l5 5v13H6z" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M13 3v5h5" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.2" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M20 5.5V11h-5.4" stroke="currentColor" stroke-width="1.9" fill="none"/></symbol>
+    <symbol id="i-commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2 12h6M16 12h6" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10h-4" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M7.5 5.5L4 9l3.5 3.5" stroke="currentColor" stroke-width="1.9" fill="none"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M12 6H6v12h12v-6" stroke="currentColor" stroke-width="1.9" fill="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6.2 12 6.2 21.5 12 21.5 12 18 17.8 12 17.8 2.5 12 2.5 12z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+    <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-console" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M7 10l3 2.5L7 15M12.5 15h4.5" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+  </defs>
+</svg>
+
+<div id="app" class="app" hidden>
+
+  <!-- 左侧导航栏 -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="brand-mark" title="Fossil">F</div>
+      <div class="brand-text">
+        <strong>Fossil</strong>
+        <span>版本管理</span>
+      </div>
+    </div>
+
+    <nav class="rail-nav" id="nav">
+      <button class="nav-item" data-view="welcome"><svg><use href="#i-repo"/></svg><span>仓库</span></button>
+      <button class="nav-item" data-view="status"><svg><use href="#i-status"/></svg><span>状态</span><em class="nav-badge" id="badge-changes"></em></button>
+      <button class="nav-item" data-view="timeline"><svg><use href="#i-timeline"/></svg><span>时间线</span></button>
+      <button class="nav-item" data-view="files"><svg><use href="#i-files"/></svg><span>文件</span></button>
+      <button class="nav-item" data-view="branches"><svg><use href="#i-branch"/></svg><span>分支</span><em class="nav-badge" id="badge-branches"></em></button>
+      <button class="nav-item" data-view="tags"><svg><use href="#i-tag"/></svg><span>标签</span></button>
+      <button class="nav-item" data-view="sync"><svg><use href="#i-sync"/></svg><span>同步</span></button>
+      <button class="nav-item" data-view="settings"><svg><use href="#i-settings"/></svg><span>设置</span></button>
+    </nav>
+
+    <div class="rail-foot">
+      <button class="ghost-btn" id="btn-console" title="查看 fossil 命令输出"><svg><use href="#i-console"/></svg><span>命令记录</span></button>
+      <div class="rail-repo" id="rail-repo"></div>
+    </div>
+  </aside>
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 id="view-title">仓库</h1>
+      <div class="repo-chips" id="repo-chips"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg><use href="#i-search"/></svg>
+        <input id="global-search" type="search" placeholder="搜索提交说明 / 版本 / 分支" autocomplete="off">
+      </div>
+      <button class="icon-btn" id="btn-refresh" title="刷新 (F5)"><svg><use href="#i-refresh"/></svg></button>
+      <button class="btn primary" id="btn-sync" title="与远程仓库同步"><svg><use href="#i-sync"/></svg><span>同步</span></button>
+      <button class="theme-btn" id="btn-theme" title="切换深浅色主题">◐</button>
+    </div>
+  </header>
+
+  <!-- 主内容 -->
+  <main class="main" id="main">
+    <section class="view" id="view-welcome"></section>
+    <section class="view" id="view-status" hidden></section>
+    <section class="view" id="view-timeline" hidden></section>
+    <section class="view" id="view-files" hidden></section>
+    <section class="view" id="view-branches" hidden></section>
+    <section class="view" id="view-tags" hidden></section>
+    <section class="view" id="view-sync" hidden></section>
+    <section class="view" id="view-settings" hidden></section>
+  </main>
+
+  <!-- 底部命令抽屉 -->
+  <section class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <strong>fossil 命令记录</strong>
+      <span class="muted" id="drawer-count"></span>
+      <div class="spacer"></div>
+      <button class="ghost-btn" id="btn-clear-log">清空</button>
+      <button class="icon-btn" id="btn-close-drawer"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </section>
+
+  <!-- 状态栏 -->
+  <footer class="statusbar">
+    <span id="sb-left" class="muted">正在连接 fossil…</span>
+    <div class="spacer"></div>
+    <span id="sb-right" class="muted"></span>
+  </footer>
+</div>
+
+<!-- 遮罩 / 弹层容器 -->
+<div id="busy" class="busy" hidden><div class="busy-card"><div class="spinner"></div><p id="busy-text">正在执行…</p><code id="busy-sub"></code></div></div>
+<div id="modal-root"></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="js/util.js"></script>
+<script src="js/api.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/views/welcome.js"></script>
+<script src="js/views/status.js"></script>
+<script src="js/views/timeline.js"></script>
+<script src="js/views/files.js"></script>
+<script src="js/views/branches.js"></script>
+<script src="js/views/tags.js"></script>
+<script src="js/views/sync.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

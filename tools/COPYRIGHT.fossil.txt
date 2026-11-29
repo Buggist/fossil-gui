@@ -1,0 +1,68 @@
+本目录下的 `fossil.exe` 不是本项目的作品，它是 Fossil SCM 官方发布的
+Windows x64 可执行文件，随本仓库一并分发只是为了让使用者开箱即用、
+不需要自己安装命令行工具。以下是它的来源与上游许可原文。
+
+--------------------------------------------------------------------
+来源（Provenance）
+--------------------------------------------------------------------
+    程序版本 : This is fossil version 2.28 [52445a27f1] 2026-03-11 11:31:46 UTC
+    官方下载 : https://fossil-scm.org/home/uv/fossil-w64-2.28.zip
+    官网     : https://fossil-scm.org/
+
+    SHA256（压缩包） 51283885e86aee10c5e9a8936d852f94d7391db5daf590faf1de4bae9eac7dae
+    SHA256（fossil.exe）
+        上游 zip 内 : 4a7886f3a49429b6f802e5ac89a3adf349f910cbe6376c5cb120bf4a958eb0fe
+        本仓库这份  : 4a7886f3a49429b6f802e5ac89a3adf349f910cbe6376c5cb120bf4a958eb0fe
+
+    上述两个摘要于 2026-11-29 在本机实测比对，结果一致，
+    即本仓库分发的就是官方构建的原始文件，未经任何修改。
+
+--------------------------------------------------------------------
+上游许可（原文，未作改动）
+--------------------------------------------------------------------
+
+Copyright 2007 D. Richard Hipp. All rights reserved.
+
+Redistribution and use in source and binary forms, with or
+without modification, are permitted provided that the
+following conditions are met:
+
+   1. Redistributions of source code must retain the above
+      copyright notice, this list of conditions and the
+      following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the
+      following disclaimer in the documentation and/or other
+      materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHORS ``AS IS'' AND ANY EXPRESS
+OR IMPLIED WARRANTIES, INCLUDING BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The views and conclusions contained in the software and documentation
+are those of the authors and contributors and should not be interpreted
+as representing official policies, either expressed or implied, of anybody
+else.
+
+（许可原文取自 https://fossil-scm.org/home/doc/trunk/COPYRIGHT-BSD2.txt，
+ 即 BSD-2-Clause。Fossil 内嵌的第三方组件——SQLite、zlib、BLAKE3 等——
+ 各自遵循其原始许可，详见上游文档。）
+
+--------------------------------------------------------------------
+本项目自研部分
+--------------------------------------------------------------------
+除 `tools/fossil.exe` 之外的一切内容（`fgui/`、`web/`、`demo/`、`run.py`、
+`启动.bat`、`.sandbox/`）均为本项目作者 Zihe Liu 的原创，遵循仓库根目录
+`LICENSE` 文件的 MIT 许可。
+
+运行时需要安装的 Python 依赖 `pywebview` 由 pip 另行获取，不在本仓库内，
+其许可见 https://pywebview.flow.lis 。

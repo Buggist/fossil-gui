@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------- 运行环境
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ------------------------------------------------ 运行期状态（含本机绝对路径）
+.fossilgui/
+
+# Fossil 主仓库与本目录的检出标记：git 侧只作发布镜像，不收这些
+*.fossil
+/_FOSSIL_
+
+# 演示仓库是脚本生成物，只提交 demo/build_demo_repo.py
+demo/suanli.fossil
+demo/work/
+
+# ---------------------------------------------------------------- 回归产物
+.sandbox/apitest/
+.sandbox/uitest/newproj/
+.sandbox/uitest/win-newproj/
+.sandbox/uitest/node_modules/
+.sandbox/uitest/shots/
+.sandbox/uitest/shots-window/
+.sandbox/uitest/report.json
+.sandbox/uitest/window_report.json
+.sandbox/uitest/state*.json
+.sandbox/uitest/server.log
+.sandbox/uitest/url.txt
+.sandbox/*.log
+.sandbox/*.zip
+.sandbox/*.html
+.sandbox/*.bin
+
+# 系统杂项
+Thumbs.db
+Desktop.ini
+.DS_Store

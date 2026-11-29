@@ -1,0 +1,26 @@
+# 文本文件：仓库内一律 LF，检出也保持 LF。
+# 很多 Windows 开发机的 core.autocrlf=true 会把检出的文本换回 CRLF，
+# 这里显式写 eol=lf，使 git 镜像与本项目的 Fossil 主仓库字节一致。
+* text=auto eol=lf
+
+# 二进制文件：禁止任何换行与编码转换
+*.exe    binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.pdf    binary
+*.fossil binary
+*.zip    binary
+
+# 启动脚本必须是 CRLF + GBK（中文 Windows 控制台代码页 cp936）。
+# 标成 -text 后 git 原样存取字节，绝不做 eol 规范化；改内容请用
+# .sandbox/write_bat.py 重新生成，见 README。
+*.bat    -text
+*.cmd    -text
+启动.bat  -text
+
+# 让 GitHub 的语言统计只反映本项目自研代码
+tools/**                          linguist-vendored
+.sandbox/uitest/node_modules/**   linguist-vendored

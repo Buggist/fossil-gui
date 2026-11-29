@@ -1,0 +1,268 @@
+# Fossil GUI · a desktop client for Fossil SCM
+
+**Fossil SCM inside a window. Commits, branches, merges, tags, historical diffs and conflict
+resolution — all by clicking. You never have to touch the command line.**
+
+MIT Licensed | Windows 10 / 11 | Python 3.10+ | Fossil 2.28 bundled
+
+[中文说明](README.md) · [Changelog](CHANGELOG.md)
+
+---
+
+## What this is for
+
+Fossil is excellent — a single-file repository, built-in wiki and ticket system, almost zero
+configuration. But its interface is a terminal. This project puts a desktop window on top of it
+so that people who never want to open a console can still use version control properly:
+
+* every error is translated into Chinese with a suggestion of what to click next, instead of
+  dumping fossil's English output at you;
+* destructive actions (overwriting local files, closing a branch, committing with conflicts)
+  are previewed first and then double-confirmed;
+* a **command log** drawer in the lower-left corner shows exactly which fossil commands the UI
+  ran on your behalf — a cheat sheet if you ever want to learn the CLI, invisible if you don't.
+
+Under the hood it is a **pywebview + WebView2** desktop window: Python handles processes and
+data, the frontend is plain HTML/CSS/JS (no framework, no CDN, no build step). All write
+operations go through `fossil.exe`. Read-only data — timeline, branch graph, file history — is
+obtained by opening the `.fossil` file (which is SQLite) with Python's own `sqlite3` in
+read-only mode.
+
+## Quick start
+
+1. Clone or download this repository anywhere (paths with spaces, `#` or non-ASCII characters
+   are fine);
+2. **double-click `启动.bat`**;
+3. on the first run it creates `.venv`, installs the only dependency (`pywebview`), then opens
+   the window.
+
+```bat
+git clone https://github.com/buggist/fossil-gui.git
+cd fossil-gui
+启动.bat
+```
+
+With DevTools: `启动.bat debug`. If something goes wrong the window stays open so you can read
+the message instead of watching it vanish.
+
+The manual equivalent:
+
+```bat
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe run.py
+```
+
+> `启动.bat` is saved as **GBK with CRLF**, because Chinese Windows consoles use code page
+> cp936 and a UTF-8 .bat turns into mojibake. To edit it, regenerate it with
+> `.sandbox/write_bat.py` rather than saving from an editor that defaults to UTF-8.
+
+## Requirements
+
+| Item | Requirement |
+| --- | --- |
+| OS | Windows 10 / 11 (64-bit). See below for macOS / Linux |
+| Python | 3.10 or newer (the code uses modern type annotations) |
+| WebView2 Runtime | preinstalled on Win11; usually present on Win10 with Edge |
+| Python packages | `pywebview` only — see `requirements.txt` |
+| Fossil | bundled as `tools/fossil.exe` (official 2.28 build), nothing to install |
+
+macOS and Linux work too: the backend and UI are portable, but the bundled binary is the
+Windows build. Install fossil yourself and point **Settings → fossil executable** at it
+(when left empty the app looks in `tools/` and then on `PATH`). Caveat: only the Windows
+code paths (CRLF, GBK console) have actually been tested.
+
+## The eight views
+
+A fixed navigation rail on the left; the top bar always shows the current branch, version and
+change count; global search, refresh, sync and theme live on the right; the status bar at the
+bottom shows the fossil version, repository size and project directory.
+
+| View | Purpose |
+| --- | --- |
+| Repository | create a repository, open an existing `.fossil` or project directory, clone from a remote, recent list |
+| Status | local changes (checkbox-driven commit), unified/side-by-side diff preview, revert, ignore, conflict resolution |
+| Timeline | all check-ins with a branch DAG, filtered by branch/author/keyword/date, with an inline detail panel |
+| Files | directory tree of the project directory or any version, file content, history, per-line attribution (annotate) |
+| Branches | branch list with colours and fork points; create/switch/close/reopen/rename/hide, merge |
+| Tags | tag list, add/cancel tags, see which check-ins carry a tag |
+| Sync | remote URL, push/pull, autosync toggle, repository stats and maintenance |
+| Settings | commit identity, repository settings (ignore rules, CRLF, trunk name), UI preferences, fossil path |
+
+Shortcuts: `Ctrl+1…8` switch views, `F5` refresh, `Ctrl+Enter` commit on the status page,
+`Esc` close a dialog or drawer. When the project directory has changes the UI re-checks every
+8 seconds on its own.
+
+## Common tasks
+
+**Create a repository** — Repository view → *New repository*. Pick the project directory first,
+then decide where the repository file goes. By default *Put the repository file inside the
+project directory* is ticked: the repository file name follows the project name, the field shows
+the full derived path live and stays frozen. Untick it to choose another directory — the file
+name still follows the project name. The UI then runs `fossil new` + `fossil open --keep`;
+nothing already in the project directory is modified.
+
+**Adopt a half-finished project** — same dialog, just point the project directory at the
+existing folder (`--keep` preserves local files). The UI deliberately does **not** run
+`fossil add` for you: the pre-existing files are listed on the status page as untracked, and you
+tick the ones you want before committing. If the folder is already under version control (it
+contains a `_FOSSIL_` marker), the action is refused with an explanation.
+
+**Commit** — Status view → tick files → write a message → *Commit*. You can also add a tag,
+close the branch afterwards, or sync first. Only the ticked files are included.
+
+**Reword the last commit** — tick *Rewrite the last commit* on the status page; branch/tag
+options disable themselves and the button becomes *Rewrite*. This calls `fossil amend` and
+changes only the displayed text, without creating a new check-in.
+
+**Undo** — per change use *Revert*; for a batch use *Undo last*, which calls `fossil undo`.
+An in-progress merge can be abandoned from the banner.
+
+**Ignore a file** — *Ignore* on an untracked file, equivalent to adding it to `ignore-glob`.
+
+**Resolve conflicts** — a red banner appears on the status page. Opening the file shows four
+panes (yours / suggested / common ancestor / incoming); each hunk can be resolved individually,
+and committing stays blocked until none are left. The original file is kept as a backup.
+
+**Branches** — *New branch* on the branches view (forks from the current version by default).
+Switching is `fossil update <branch>`; if the project directory has uncommitted changes the UI
+sends you to the status page first. Merging offers a preview of affected files before executing.
+
+**Go back to an old version** — select it in the timeline → *Switch to this version*. The project
+directory moves to that check-in in a detached state (good for reading history); to keep working
+from it use *Create a branch from here*.
+
+**Sync** — set a remote URL on the sync view (`http://`, `https://`, `file://`, `ssh://` all work)
+and press sync. Turning on *autosync* makes commits and merges fetch first.
+
+## Demo repository
+
+Want to see it working before using your own repository? Build a demo one (15 check-ins,
+4 branches, 2 tags, one merge, plus a few uncommitted changes and an untracked file):
+
+```bat
+.venv\Scripts\python.exe demo\build_demo_repo.py
+```
+
+Then open the generated `demo\work` (project directory) or `demo\suanli.fossil` from the
+Repository view. The script is re-runnable and always restores the demo to its initial state —
+which is why `demo/work/` and `demo/suanli.fossil` are generated artefacts and not committed
+(see `.gitignore`).
+
+## How it works, and known limits
+
+* **Writes** always go through `tools/fossil.exe`; everything except the sync view passes
+  `--nosync` so behaviour stays deterministic offline. Network traffic happens only when you
+  press sync or tick *sync before committing*.
+* **Read-only data** is taken over `sqlite3` with `mode=ro`, which never writes and never
+  contends with fossil. Reason: fossil 2.28's CLI only supports `--json` for `diff`; there is no
+  stable machine-readable output otherwise.
+* **One repository, one project directory** — that is fossil's design, not a limitation of this UI.
+  If the repository is associated elsewhere, opening it locates that directory automatically.
+* **CRLF** — fossil manages LF by default and refuses CRLF files. The UI detects this, asks, and
+  writes the pattern into the repository's `crlf-glob` when you agree.
+* Hidden branches (`branch hide`) are not listed; branches tagged `closed` show as closed.
+* History rewriting is limited to what fossil itself supports (`amend`); there is no rebase.
+  *Undo last* uses fossil's undo mechanism, which is local only.
+* UI preferences and the recent list live in `.fossilgui/state.json`, which contains absolute
+  local paths and is therefore not committed. Delete it to reset the interface.
+
+## Troubleshooting
+
+**Blank window, or it exits immediately** — the WebView2 runtime is probably missing. Install
+Microsoft's Evergreen Runtime (x64), or run `启动.bat debug` to read the console output.
+
+**"fossil not found"** — with the setting left empty the app tries `tools/fossil.exe` then `PATH`.
+On non-Windows systems point it at your own fossil installation.
+
+**Commit refused because of line endings** — see the CRLF note above; choose *Adopt as CRLF*.
+
+**The UI shows a different number of versions than the CLI** — press `F5`. Read-only connections
+see the snapshot at open time.
+
+## Development and regression tests
+
+```bat
+.venv\Scripts\python.exe .sandbox\test_api.py
+cd .sandbox\uitest
+npm install
+node visual.mjs && node window_e2e.mjs && node layout_audit.mjs
+```
+
+| Suite | Coverage | Needs |
+| --- | --- | --- |
+| `test_api.py` | 101 backend assertions against a real fossil: init, onboarding an existing project, commit, merge conflicts, amend, read-only mode, error paths | — |
+| `visual.mjs` | 67 UI assertions through a local HTTP mock bridge in headless Chromium | Node 18+, Chromium |
+| `window_e2e.mjs` | 83 assertions against a **real pywebview window**, attached through the WebView2 debug port: native `js_api` bridge, real writes, native file dialog, the new-repository dialog, zoom interception, text selection, commit-box clipping | Node 18+, pywebview |
+| `layout_audit.mjs` | horizontal overflow audit at three window widths | Node 18+, Chromium |
+| `final_smoke.mjs` | one real-window smoke run measuring container geometry | as above |
+| `test_bat.py` | exercises `启动.bat` including the "no .venv yet" first-run branch | — |
+
+Headless suites need a Chromium build. They derive the Playwright browser cache directory from
+the current user and platform (no machine-specific path is hardcoded in the repository), or you
+can point at one explicitly:
+
+```bat
+set FGUI_CHROME=C:\path\to\chrome.exe
+```
+
+Note that the suites **rebuild the demo repository** and commit into it, and `window_e2e.mjs`
+temporarily replaces `.fossilgui/state.json`. To restore a clean state afterwards run
+`.venv\Scripts\python.exe .sandbox\finalize.py`. Screenshots and reports
+(`.sandbox/uitest/shots*/`, `*report.json`) are local artefacts and are not committed.
+
+## Repository layout
+
+```
+启动.bat                      one-click launcher (creates venv, installs deps, opens window; GBK + CRLF)
+run.py                        entry point
+LICENSE                       MIT, for the code in this repository
+CHANGELOG.md                  release notes
+fgui/                         Python backend
+  main.py                     window + local static server
+  api.py                      75 methods exposed to the UI ({ok,data,error,hint,commands} protocol)
+  fossil.py                   fossil CLI wrapper (timeouts, encoding, command log)
+  repodb.py                   read-only SQLite: timeline, branches, tags, file history, stats
+  status.py                   status / numstat / conflict-marker parsing
+  diffparse.py                unified diff parsing and side-by-side pairing
+  workspace.py                preferences and recent repositories (.fossilgui/state.json)
+  headless.py                 HTTP bridge used by the regression suites
+web/                          frontend: index.html + css/app.css + js/ (no framework, no CDN)
+tools/fossil.exe              bundled Fossil 2.28 (official build)
+tools/COPYRIGHT.fossil.txt    provenance, hashes and the upstream BSD-2-Clause text
+demo/build_demo_repo.py       demo repository generator
+.sandbox/                     regression suites, layout audit, cleanup script
+.fossil-settings/             ignore rules for the Fossil master repository
+```
+
+## Versioning and repository policy
+
+Versions follow semver; the current release is 0.1.0.
+
+**The authoritative history of this project is kept in Fossil** (a single `*.fossil` file stored
+alongside the source, not committed). The git repository on GitHub is a release mirror, so the
+git history may be a squashed snapshot of a release; use Fossil for the complete history.
+
+## Third-party components
+
+| Component | Role | License |
+| --- | --- | --- |
+| [Fossil SCM](https://fossil-scm.org/) 2.28 | the actual version control engine, bundled in `tools/` | BSD-2-Clause, © 2007 D. Richard Hipp |
+| [pywebview](https://pywebview.flow.lis/) | desktop window and JS↔Python bridge | LGPL-3.0 (installed as a dependency, not redistributed here) |
+| Microsoft Edge WebView2 Runtime | rendering engine | system component, distributed by Microsoft |
+
+Provenance for the bundled binary — official download URL, SHA256 of the archive and of the exe,
+and the date they were compared — plus the verbatim upstream license are in
+[tools/COPYRIGHT.fossil.txt](tools/COPYRIGHT.fossil.txt). The binary is unmodified.
+
+## License
+
+MIT, © 2026 [Zihe Liu](https://github.com/buggist). See [LICENSE](LICENSE).
+The single exception is `tools/fossil.exe`, which is covered by upstream's BSD-2-Clause.
+
+This software is provided "as is", without warranty of any kind. It drives fossil against your
+real repositories — back up anything important first.
+
+## Author
+
+Zihe Liu · GitHub [@buggist](https://github.com/buggist) · poropie@foxmail.com
