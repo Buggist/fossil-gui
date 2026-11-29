@@ -49,6 +49,9 @@ ERROR_HINTS = [
      "打不开仓库文件：它可能已被移动、改名或删除，请重新选择仓库文件或项目目录。"),
     (re.compile(r"already checked out", re.I),
      "一个仓库同时只能有一个项目目录；它已经在别处打开了。"),
+    (re.compile(r"already an open tree", re.I),
+     "这个目录落在另一个 fossil 检出的里面。界面新建仓库时会以嵌套检出方式打开；"
+     "如果不想嵌套，请把项目目录选在那个工作副本之外。"),
     (re.compile(r"nothing has changed", re.I),
      "没有可提交的改动；如果确实要生成一个空提交，请勾选“允许空提交”。"),
     (re.compile(r"cannot resolve name", re.I),
@@ -495,6 +498,15 @@ class FossilApi:
 
         repo_dir 留空 = 仓库文件就放在项目目录里（fossil 会忽略自己的仓库文件，
         status/extras 都不会把它列出来）；给了别处则仓库文件名同样取项目名。
+
+        为什么带 --nested：fossil 默认拒绝"在一个已检出的目录树里再开检出"，
+        报的是英文的 there is already an open tree。用户的笔记树本身可能就归
+        fossil 管着，在里面新建子项目是很正常的动作。实测结论（回归用例见
+        .sandbox/test_api.py 的"项目目录位于另一个检出之内时仍能新建"）：
+        项目树之外的空目录与非空目录上，--keep --nested 与 --keep 行为完全一致
+        （本地文件零改动），只有嵌套那一种情形才会被 --nested 放行；父检出的
+        status 与文件都不会被影响。目录自己已经托管的情况仍然由
+        _refuse_existing_checkout 挡在门外。
         """
         if not project_dir:
             raise FossilError("请选择项目目录。")
@@ -510,7 +522,7 @@ class FossilApi:
         proj.mkdir(parents=True, exist_ok=True)
         self.cli.run("new", str(rp), cwd=str(rp.parent))
         # 空目录带 --keep 与不带完全等价，所以一律带上，省掉一条分支
-        self.cli.run("open", str(rp), "--keep", cwd=str(proj))
+        self.cli.run("open", str(rp), "--keep", "--nested", cwd=str(proj))
         self._apply_default_user(proj)
         return self._activate(str(rp), str(proj), label)
 
@@ -536,7 +548,8 @@ class FossilApi:
         # fossil clone 的用法是 `clone URL FILENAME`（此构建不接受 --url）
         self.cli.run("clone", url, str(dp), cwd=str(dp.parent), timeout=1800)
         if checkout_dir:
-            self.cli.run("open", str(dp), cwd=str(ck))
+            # --nested 的理由同 init_repo：克隆目标可能落在另一个已检出的目录树里
+            self.cli.run("open", str(dp), "--nested", cwd=str(ck))
             self._apply_default_user(ck)
             return self._activate(str(dp), str(ck), label or dp.stem)
         return self._activate(str(dp), "", label or dp.stem)

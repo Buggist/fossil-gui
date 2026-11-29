@@ -142,6 +142,21 @@ def t_onboard(api):
           tl and any("纳管进来" in e["comment"] for e in tl["entries"]),
           json.dumps([e["comment"] for e in (tl or {}).get("entries", [])], ensure_ascii=False)[:160])
 
+    # 嵌套检出：项目目录本身已经在一个检出里（本测试沙箱就开在项目目录内，
+    # 用户的笔记树归 fossil 管时也会遇到）。fossil open --nested 必须放行。
+    nest = proj / "子模块"
+    res = call(api, "init_repo", str(nest), label="嵌套子项目")
+    check("项目目录位于另一个检出之内时仍能新建", res["ok"], str(res.get("error"))[:180])
+    if res["ok"]:
+        check("嵌套仓库的仓库文件生成在自己的目录里",
+              (nest / "嵌套子项目.fossil").exists(),
+              json.dumps(sorted(p.name for p in nest.iterdir()), ensure_ascii=False))
+        call(api, "close_repo")
+        shutil.rmtree(nest, ignore_errors=True)
+        (proj / "嵌套子项目.fossil").unlink(missing_ok=True)
+        back2 = call(api, "open_path", str(proj))
+        check("清理嵌套检出后能重新关联旧项目", back2["ok"], str(back2.get("error"))[:160])
+
     back = call(api, "open_path", str(SANDBOX / "work"))
     check("切回演示项目继续后面的场景", back["ok"], back.get("error"))
 

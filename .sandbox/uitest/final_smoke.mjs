@@ -10,7 +10,10 @@ const PY = path.join(ROOT, '.venv', 'Scripts', 'python.exe');
 const CDP = 'http://127.0.0.1:9333';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-const launcher = spawn(PY, ['run.py'], { cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9333' } });
+// 用 launch_window.py 起窗口：远程调试端口要靠 pywebview 的
+// webview.settings['REMOTE_DEBUGGING_PORT'] 才真正传达到浏览器进程
+// （它总会自己赋值 AdditionalBrowserArguments，环境变量会被盖掉）。
+const launcher = spawn(PY, [path.join(__dirname, 'launch_window.py')], { cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
 let log = '';
 launcher.stdout.on('data', d => log += d);
 launcher.stderr.on('data', d => log += d);

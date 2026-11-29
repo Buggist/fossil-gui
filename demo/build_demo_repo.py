@@ -55,7 +55,10 @@ def cleanup():
 def main():
     cleanup()
     run("new", str(REPO), cwd=DEMO)
-    run("open", str(REPO))
+    # --nested：本项目的源码目录本身可能就是一个 fossil 检出（作者用 Fossil 管它），
+    # 那样 demo/work 就成了"检出里的检出"，fossil 默认会拒绝。空目录上带 --nested
+    # 与不带完全等价，所以一律加上，两种环境都能跑。
+    run("open", str(REPO), "--nested")
     run("user", "new", "liyun", "李云", "demo-pass-1", stdin="")
     run("user", "default", "liyun")
 

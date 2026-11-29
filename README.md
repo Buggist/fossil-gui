@@ -93,6 +93,10 @@ macOS / Linux 也能跑：界面与后端是跨平台的，但内置的二进制
 会保留本地文件）。新建完成后界面不会替你自动 add，而是把这些原有文件列在状态页的
 「未纳入管理」里，勾上它们再提交，就正式进入版本管理了。
 如果选中的目录已经在版本管理之下（目录里有 `_FOSSIL_` 标记），界面会直接拒绝并提示换一个目录。
+项目目录恰好落在另一个 fossil 检出里面时（比如你的笔记树本身就归 fossil 管）也能建——
+界面按嵌套检出（`--nested`）处理，实测不会改动外层工作副本的任何文件。
+若项目目录恰好落在另一个 fossil 检出里面（比如你的笔记树本身就归 fossil 管），
+界面会以嵌套检出（`--nested`）方式打开它，不会因此改动外层工作副本的任何文件。
 
 **提交改动**：状态页 → 勾选要提交的文件 → 写提交说明 → 点「提交改动」。
 可选：提交时打标签、提交后关闭分支、提交前先同步。只勾中的文件会进入本次提交，
@@ -184,7 +188,7 @@ node visual.mjs && node window_e2e.mjs && node layout_audit.mjs
 
 | 套件 | 覆盖 | 依赖 |
 | --- | --- | --- |
-| `test_api.py` | 后端 101 项断言，真实调用 fossil：建库、原地纳管旧项目、提交、合并冲突、amend、只读模式、错误路径 | 无 |
+| `test_api.py` | 后端 104 项断言，真实调用 fossil：建库、原地纳管旧项目、嵌套检出、提交、合并冲突、amend、只读模式、错误路径 | 无 |
 | `visual.mjs` | 界面 67 项断言，经本地 HTTP 模拟桥在无头 Chromium 里跑 | Node.js 18+、Chromium |
 | `window_e2e.mjs` | 真实窗口 83 项断言：**启动真实 pywebview 窗口**，经 WebView2 调试端口连进去，验证原生 `js_api` 桥、真实写操作、原生文件对话框、新建仓库对话框、缩放拦截、文字选择、提交框是否被裁切 | Node.js 18+、pywebview |
 | `layout_audit.mjs` | 三种窗口宽度下的横向溢出审计 | Node.js 18+、Chromium |
@@ -197,6 +201,16 @@ node visual.mjs && node window_e2e.mjs && node layout_audit.mjs
 ```bat
 set FGUI_CHROME=C:\path\to\chrome.exe
 ```
+
+两个辅助脚本：
+
+* `.sandbox/normalize_eol.py`：把入库文本统一成 LF——fossil 2.28 提交时会拒绝 CRLF 文本，
+  而 Windows 编辑器很容易存成 CRLF。`tools/` 下的二进制与 `启动.bat` 按规则跳过，不会被改写。
+* `.sandbox/verify_mirror.py`：逐文件比对 Fossil 主仓库与 git 镜像的文件清单和字节摘要。
+
+真实窗口套件用的是 pywebview 的设置项 `webview.settings['REMOTE_DEBUGGING_PORT']`：
+单靠 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 环境变量在这里不生效，因为 pywebview 总会给
+`AdditionalBrowserArguments` 赋值并把它盖掉（见 `.sandbox/uitest/launch_window.py` 的注释）。
 
 注意回归测试会**重建 `demo/` 演示仓库**并往里提交东西，`window_e2e.mjs` 还会临时替换
 `.fossilgui/state.json`。跑完想恢复干净状态：`.venv\Scripts\python.exe .sandbox\finalize.py`。
