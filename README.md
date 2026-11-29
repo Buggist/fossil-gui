@@ -30,7 +30,7 @@ HTML/CSS/JS（无框架、无 CDN、无构建步骤）。写操作全部交给 `
 3. 第一次运行它会自动建 `.venv`、装唯一的直接依赖 `pywebview`（连带它的传递依赖），然后弹出窗口。
 
 ```bat
-git clone https://github.com/buggist/fossil-gui.git
+git clone https://github.com/Buggist/fossil-gui.git
 cd fossil-gui
 启动.bat
 ```
@@ -267,7 +267,7 @@ BSD-2 / BSD-3 / MIT 都能与本协议（MIT）共存，内置的 `fossil.exe` �
 
 ## 许可
 
-MIT，© 2026 [Zihe Liu](https://github.com/buggist)。详见 [LICENSE](LICENSE)。
+MIT，© 2026 [Zihe Liu](https://github.com/Buggist)。详见 [LICENSE](LICENSE)。
 唯一例外是 `tools/fossil.exe`，它遵循上游的 BSD-2-Clause（见上节）。
 
 本程序按"现状"提供，不含任何明示或暗示的保证。它会把你的真实仓库交给 fossil 操作，
@@ -275,4 +275,4 @@ MIT，© 2026 [Zihe Liu](https://github.com/buggist)。详见 [LICENSE](LICENSE)
 
 ## 作者
 
-Zihe Liu · GitHub [@buggist](https://github.com/buggist) · poropie@foxmail.com
+Zihe Liu · GitHub [@Buggist](https://github.com/Buggist) · poropie@foxmail.com

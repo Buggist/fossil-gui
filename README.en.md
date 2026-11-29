@@ -37,7 +37,7 @@ read-only mode.
    its transitive ones, then opens the window.
 
 ```bat
-git clone https://github.com/buggist/fossil-gui.git
+git clone https://github.com/Buggist/fossil-gui.git
 cd fossil-gui
 启动.bat
 ```
@@ -280,7 +280,7 @@ and the date they were compared — plus the verbatim upstream license are in
 
 ## License
 
-MIT, © 2026 [Zihe Liu](https://github.com/buggist). See [LICENSE](LICENSE).
+MIT, © 2026 [Zihe Liu](https://github.com/Buggist). See [LICENSE](LICENSE).
 The single exception is `tools/fossil.exe`, which is covered by upstream's BSD-2-Clause.
 
 This software is provided "as is", without warranty of any kind. It drives fossil against your
@@ -288,4 +288,4 @@ real repositories — back up anything important first.
 
 ## Author
 
-Zihe Liu · GitHub [@buggist](https://github.com/buggist) · poropie@foxmail.com
+Zihe Liu · GitHub [@Buggist](https://github.com/Buggist) · poropie@foxmail.com
