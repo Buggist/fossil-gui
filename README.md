@@ -27,7 +27,7 @@ HTML/CSS/JS（无框架、无 CDN、无构建步骤）。写操作全部交给 `
 
 1. 克隆或下载本仓库到任意目录（路径里有中文、空格、`#` 都没问题）；
 2. **双击 `启动.bat`**；
-3. 第一次运行它会自动建 `.venv`、装唯一的依赖 `pywebview`，然后弹出窗口。
+3. 第一次运行它会自动建 `.venv`、装唯一的直接依赖 `pywebview`（连带它的传递依赖），然后弹出窗口。
 
 ```bat
 git clone https://github.com/buggist/fossil-gui.git
@@ -56,7 +56,7 @@ python -m venv .venv
 | 操作系统 | Windows 10 / 11（64 位）。macOS / Linux 见下方说明 |
 | Python | 3.10 及以上（代码用了新式类型标注） |
 | WebView2 运行时 | Win11 自带；Win10 一般随 Edge 已装，缺失时见「常见问题」 |
-| 第三方包 | 只有 `pywebview`，见 `requirements.txt` |
+| 第三方包 | 直接依赖只有 `pywebview` 一个（Windows 上 pip 会顺带装它的传递依赖 pythonnet 等），见 `requirements.txt` |
 | Fossil | 已内置 `tools/fossil.exe`（2.28 官方构建），无需另外安装 |
 
 macOS / Linux 也能跑：界面与后端是跨平台的，但内置的二进制是 Windows 版。
@@ -253,8 +253,14 @@ demo/build_demo_repo.py       演示仓库生成器
 | 组件 | 用途 | 许可 |
 | --- | --- | --- |
 | [Fossil SCM](https://fossil-scm.org/) 2.28 | 实际的版本管理引擎，随仓库内置于 `tools/` | BSD-2-Clause，© 2007 D. Richard Hipp |
-| [pywebview](https://pywebview.flow.lis/) | 桌面窗口与 JS↔Python 桥 | LGPL-3.0（仅作依赖安装，未随仓库分发） |
+| [pywebview](https://pywebview.flowrl.com/) 6.2.1 | 桌面窗口与 JS↔Python 桥（[仓库](https://github.com/r0x0r/pywebview)） | BSD-3-Clause，© 2014-2017 Roman Sirokov |
+| pythonnet 等 | pywebview 在 Windows 上的传递依赖，由 pip 自动安装 | MIT 等宽松许可 |
 | Microsoft Edge WebView2 Runtime | 渲染引擎 | 系统组件，由微软分发 |
+
+`pywebview` 与 `pythonnet` 都**不随本仓库分发**，由 `pip install -r requirements.txt`
+在用户自己的 `.venv` 里取得；上面列出只是为了说明来源与许可兼容性——
+BSD-2 / BSD-3 / MIT 都能与本协议（MIT）共存，内置的 `fossil.exe` 则按其上游要求
+在 `tools/COPYRIGHT.fossil.txt` 中保留了完整版权声明与许可原文。
 
 内置二进制的来源核验（官方下载地址、压缩包与 exe 的 SHA256、比对日期）和上游许可原文
 都在 [tools/COPYRIGHT.fossil.txt](tools/COPYRIGHT.fossil.txt) 里，未经任何修改。

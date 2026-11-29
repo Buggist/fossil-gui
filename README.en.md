@@ -33,8 +33,8 @@ read-only mode.
 1. Clone or download this repository anywhere (paths with spaces, `#` or non-ASCII characters
    are fine);
 2. **double-click `启动.bat`**;
-3. on the first run it creates `.venv`, installs the only dependency (`pywebview`), then opens
-   the window.
+3. on the first run it creates `.venv`, installs the single direct dependency (`pywebview`) plus
+   its transitive ones, then opens the window.
 
 ```bat
 git clone https://github.com/buggist/fossil-gui.git
@@ -64,7 +64,7 @@ python -m venv .venv
 | OS | Windows 10 / 11 (64-bit). See below for macOS / Linux |
 | Python | 3.10 or newer (the code uses modern type annotations) |
 | WebView2 Runtime | preinstalled on Win11; usually present on Win10 with Edge |
-| Python packages | `pywebview` only — see `requirements.txt` |
+| Python packages | one direct dependency, `pywebview` (pip pulls its transitive deps such as pythonnet on Windows) — see `requirements.txt` |
 | Fossil | bundled as `tools/fossil.exe` (official 2.28 build), nothing to install |
 
 macOS and Linux work too: the backend and UI are portable, but the bundled binary is the
@@ -106,7 +106,10 @@ nothing already in the project directory is modified.
 existing folder (`--keep` preserves local files). The UI deliberately does **not** run
 `fossil add` for you: the pre-existing files are listed on the status page as untracked, and you
 tick the ones you want before committing. If the folder is already under version control (it
-contains a `_FOSSIL_` marker), the action is refused with an explanation.
+contains a `_FOSSIL_` marker), the action is refused with an explanation. When the chosen
+project directory merely sits *inside* another fossil check-out — say your whole notes tree is
+fossil-managed — the UI opens it as a nested check-out (`--nested`), which was measured to leave
+the outer working copy completely untouched.
 
 **Commit** — Status view → tick files → write a message → *Commit*. You can also add a tag,
 close the branch afterwards, or sync first. Only the ticked files are included.
@@ -191,7 +194,7 @@ node visual.mjs && node window_e2e.mjs && node layout_audit.mjs
 
 | Suite | Coverage | Needs |
 | --- | --- | --- |
-| `test_api.py` | 101 backend assertions against a real fossil: init, onboarding an existing project, commit, merge conflicts, amend, read-only mode, error paths | — |
+| `test_api.py` | 104 backend assertions against a real fossil: init, onboarding an existing project, nested checkout, commit, merge conflicts, amend, read-only mode, error paths | — |
 | `visual.mjs` | 67 UI assertions through a local HTTP mock bridge in headless Chromium | Node 18+, Chromium |
 | `window_e2e.mjs` | 83 assertions against a **real pywebview window**, attached through the WebView2 debug port: native `js_api` bridge, real writes, native file dialog, the new-repository dialog, zoom interception, text selection, commit-box clipping | Node 18+, pywebview |
 | `layout_audit.mjs` | horizontal overflow audit at three window widths | Node 18+, Chromium |
@@ -205,6 +208,19 @@ can point at one explicitly:
 ```bat
 set FGUI_CHROME=C:\path\to\chrome.exe
 ```
+
+Two helper scripts live alongside the suites:
+
+* `.sandbox/normalize_eol.py` — converts tracked text files to LF. fossil 2.28 refuses to commit
+  CRLF text, while Windows editors keep producing it. Binaries under `tools/` and `启动.bat`
+  are skipped by rule and never rewritten.
+* `.sandbox/verify_mirror.py` — compares the Fossil master repository with the git mirror,
+  file list plus per-file byte digests.
+
+The real-window suite relies on pywebview's `webview.settings['REMOTE_DEBUGGING_PORT']`; the
+`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` environment variable alone does not work here, because
+pywebview always assigns `AdditionalBrowserArguments` itself and that takes precedence (see the
+comment in `.sandbox/uitest/launch_window.py`).
 
 Note that the suites **rebuild the demo repository** and commit into it, and `window_e2e.mjs`
 temporarily replaces `.fossilgui/state.json`. To restore a clean state afterwards run
@@ -248,8 +264,15 @@ git history may be a squashed snapshot of a release; use Fossil for the complete
 | Component | Role | License |
 | --- | --- | --- |
 | [Fossil SCM](https://fossil-scm.org/) 2.28 | the actual version control engine, bundled in `tools/` | BSD-2-Clause, © 2007 D. Richard Hipp |
-| [pywebview](https://pywebview.flow.lis/) | desktop window and JS↔Python bridge | LGPL-3.0 (installed as a dependency, not redistributed here) |
+| [pywebview](https://pywebview.flowrl.com/) 6.2.1 | desktop window and JS↔Python bridge ([repo](https://github.com/r0x0r/pywebview)) | BSD-3-Clause, © 2014-2017 Roman Sirokov |
+| pythonnet etc. | pywebview's transitive dependencies on Windows, installed by pip | MIT and other permissive licenses |
 | Microsoft Edge WebView2 Runtime | rendering engine | system component, distributed by Microsoft |
+
+Neither `pywebview` nor its dependencies are redistributed inside this repository; users get
+them through `pip install -r requirements.txt` into their own `.venv`. The list above exists to
+show that the licenses are compatible with MIT, and to record that the bundled `fossil.exe`
+keeps its full upstream copyright notice in `tools/COPYRIGHT.fossil.txt`, as BSD-2-Clause
+requires.
 
 Provenance for the bundled binary — official download URL, SHA256 of the archive and of the exe,
 and the date they were compared — plus the verbatim upstream license are in

@@ -64,5 +64,6 @@ else.
 `启动.bat`、`.sandbox/`）均为本项目作者 Zihe Liu 的原创，遵循仓库根目录
 `LICENSE` 文件的 MIT 许可。
 
-运行时需要安装的 Python 依赖 `pywebview` 由 pip 另行获取，不在本仓库内，
-其许可见 https://pywebview.flow.lis 。
+运行时需要安装的 Python 依赖不由本仓库分发：pip 会按 requirements.txt 把 pywebview
+（BSD-3-Clause，© 2014-2017 Roman Sirokov，https://pywebview.flowrl.com/ ）以及它在
+Windows 上的传递依赖（pythonnet 等）装进使用者自己的 .venv。
