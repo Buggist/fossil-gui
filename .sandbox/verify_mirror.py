@@ -1,11 +1,11 @@
 """校验 Fossil 主仓库与 git 发布镜像是否等价：文件清单 + 每个文件的字节摘要。
 
 用法：
-    .venv/Scripts/python.exe .sandbox/verify_mirror.py            # 比对 git 暂存区 vs fossil 当前检出
-    .venv/Scripts/python.exe .sandbox/verify_mirror.py --head     # 比对 git HEAD vs fossil trunk
+    .venv/Scripts/python.exe .sandbox/verify_mirror.py            # git HEAD  vs  fossil trunk
+    .venv/Scripts/python.exe .sandbox/verify_mirror.py --staged   # git 暂存区 vs  fossil 当前检出
 
-本项目以 Fossil 为权威历史，git 只是发布镜像；每次往 git 提交前跑一遍，
-可以确认没有把 .venv、截图、演示仓库产物带出去，也不会出现两边内容漂移。
+本项目以 Fossil 为权威历史，git 只是发布镜像；每次往 git 提交前后各跑一遍，
+可以确认没有把 .venv、截图、演示仓库产物带出去，也不会出现两侧内容漂移。
 """
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FEXE = str(ROOT / "tools" / "fossil.exe")
-REF_FOSSIL = "trunk" if "--head" in sys.argv else ""   # 空表示当前检出
+STAGED = "--staged" in sys.argv
+REF_FOSSIL = "" if STAGED else "trunk"   # 暂存模式比的是当前检出的工作副本
 
 
 def run(cmd: list[str]) -> str:
@@ -28,13 +29,14 @@ def run(cmd: list[str]) -> str:
 
 
 def fossil_files() -> dict[str, str]:
-    listing = run([FEXE, "ls"] + ([REF_FOSSIL] if REF_FOSSIL else []))
+    # 注意：fossil ls 取指定版本要写 -r VERSION，`fossil ls trunk` 会返回空
+    listing = run([FEXE, "ls"] + (["-r", REF_FOSSIL] if REF_FOSSIL else []))
     out = {}
     for line in listing.splitlines():
         name = line.strip().replace("\\", "/")
         if not name:
             continue
-        # fossil cat 默认取当前检出版本；比对 HEAD 时用 -r 指定分支
+        # fossil cat 默认取当前检出版本；比对 trunk 时用 -r 指定
         cmd = [FEXE, "cat"] + (["-r", REF_FOSSIL] if REF_FOSSIL else []) + [name]
         blob = subprocess.run(cmd, cwd=str(ROOT), capture_output=True)
         if blob.returncode != 0:
@@ -44,13 +46,15 @@ def fossil_files() -> dict[str, str]:
 
 
 def git_files() -> dict[str, str]:
-    spec = "HEAD" if REF_FOSSIL else ""
-    listing = run(["git", "diff", "--cached", "--name-only", "-z"] if not spec
-                  else ["git", "ls-tree", "-r", "--name-only", "-z", spec])
+    if STAGED:
+        listing = run(["git", "diff", "--cached", "--name-only", "-z"])
+        spec = ":"
+    else:
+        listing = run(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"])
+        spec = "HEAD:"
     out = {}
     for name in (x for x in listing.split("\0") if x):
-        blob = subprocess.run(["git", "show", f"{spec or 'HEAD'}:{name}" if spec else f":{name}"],
-                              cwd=str(ROOT), capture_output=True)
+        blob = subprocess.run(["git", "show", spec + name], cwd=str(ROOT), capture_output=True)
         if blob.returncode != 0:
             continue
         out[name] = hashlib.sha256(blob.stdout).hexdigest()
