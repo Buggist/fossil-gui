@@ -1,12 +1,15 @@
 """最近仓库与偏好的持久化。
 
-状态存在本工具目录的 .fossilgui/state.json 里，方便整个工具连同配置一起搬动；
+状态存在本工具目录的 .fossilgui/state.json 里；冻结版改存当前用户的
+%APPDATA%\\FossilGUI，避免写入只读的临时解包目录。
 写入使用“临时文件 + 替换”的方式，避免程序被强杀时留下半个文件。
 """
 
 from __future__ import annotations
 
 import json
+import os
+import sys
 import threading
 import time
 from pathlib import Path
@@ -14,7 +17,10 @@ from typing import Any
 
 from . import APP_ROOT
 
-STATE_DIR = APP_ROOT / ".fossilgui"
+if getattr(sys, "frozen", False):
+    STATE_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / "FossilGUI"
+else:
+    STATE_DIR = APP_ROOT / ".fossilgui"
 STATE_FILE = STATE_DIR / "state.json"
 MAX_RECENT = 12
 

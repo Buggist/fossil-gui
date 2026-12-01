@@ -18,7 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
-APP_ROOT = Path(__file__).resolve().parent.parent
+from . import APP_ROOT
+
 DEFAULT_EXE = APP_ROOT / "tools" / ("fossil.exe" if os.name == "nt" else "fossil")
 
 # 需要较长时间的网络类命令

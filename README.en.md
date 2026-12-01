@@ -3,7 +3,7 @@
 **Fossil SCM inside a window. Commits, branches, merges, tags, historical diffs and conflict
 resolution — all by clicking. You never have to touch the command line.**
 
-MIT Licensed | Windows 10 / 11 | Python 3.10+ | Fossil 2.28 bundled
+MIT Licensed | Windows 10 / 11 | Standalone exe or Python 3.10+ source run | Fossil 2.28 bundled
 
 [中文说明](README.md) · [Changelog](CHANGELOG.md)
 
@@ -28,7 +28,33 @@ operations go through `fossil.exe`. Read-only data — timeline, branch graph, f
 obtained by opening the `.fossil` file (which is SQLite) with Python's own `sqlite3` in
 read-only mode.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/welcome.png" width="49%" alt="Fossil GUI repository home">
+  <img src="docs/screenshots/status.png" width="49%" alt="Status view with side-by-side diff">
+</p>
+<p align="center">
+  <img src="docs/screenshots/new-repository.png" width="49%" alt="New Fossil repository dialog">
+  <img src="docs/screenshots/timeline.png" width="49%" alt="Timeline and branch graph">
+</p>
+
+Captured from a real WebView2 window. Absolute local paths have been blurred.
+
 ## Quick start
+
+### Windows executable (no Python installation)
+
+1. Open the [Releases page](https://github.com/Buggist/fossil-gui/releases) and download
+   `FossilGUI.exe`;
+2. double-click it. The Python runtime, UI assets and Fossil 2.28 are already bundled.
+
+The executable is not commercially code-signed, so Windows SmartScreen may report an unknown
+publisher on first launch. If you downloaded it from this repository, choose **Run anyway**.
+Microsoft Edge WebView2 Runtime must be present (included with Windows 11, normally installed
+with Edge on Windows 10).
+
+### Run from source
 
 1. Clone or download this repository anywhere (paths with spaces, `#` or non-ASCII characters
    are fine);
@@ -62,7 +88,7 @@ python -m venv .venv
 | Item | Requirement |
 | --- | --- |
 | OS | Windows 10 / 11 (64-bit). See below for macOS / Linux |
-| Python | 3.10 or newer (the code uses modern type annotations) |
+| Python | not needed for the executable; 3.10 or newer for source runs (modern type annotations) |
 | WebView2 Runtime | preinstalled on Win11; usually present on Win10 with Edge |
 | Python packages | one direct dependency, `pywebview` (pip pulls its transitive deps such as pythonnet on Windows) — see `requirements.txt` |
 | Fossil | bundled as `tools/fossil.exe` (official 2.28 build), nothing to install |
@@ -167,8 +193,9 @@ which is why `demo/work/` and `demo/suanli.fossil` are generated artefacts and n
 * Hidden branches (`branch hide`) are not listed; branches tagged `closed` show as closed.
 * History rewriting is limited to what fossil itself supports (`amend`); there is no rebase.
   *Undo last* uses fossil's undo mechanism, which is local only.
-* UI preferences and the recent list live in `.fossilgui/state.json`, which contains absolute
-  local paths and is therefore not committed. Delete it to reset the interface.
+* UI preferences and the recent list live in `.fossilgui/state.json` for source runs, and in
+  `%APPDATA%\FossilGUI\state.json` for the Windows executable. Both contain absolute local paths
+  and are therefore not committed. Delete the file to reset the interface.
 
 ## Troubleshooting
 
@@ -200,6 +227,7 @@ node visual.mjs && node window_e2e.mjs && node layout_audit.mjs
 | `layout_audit.mjs` | horizontal overflow audit at three window widths | Node 18+, Chromium |
 | `final_smoke.mjs` | one real-window smoke run measuring container geometry | as above |
 | `test_bat.py` | exercises `启动.bat` including the "no .venv yet" first-run branch | — |
+| `frozen_smoke.mjs` | launches `dist/FossilGUI.exe` outside the source tree; verifies init, onboarding, commit, APPDATA settings and restart persistence | Node 18+, Chromium, built exe |
 
 Headless suites need a Chromium build. They derive the Playwright browser cache directory from
 the current user and platform (no machine-specific path is hardcoded in the repository), or you
@@ -216,6 +244,19 @@ Two helper scripts live alongside the suites:
   are skipped by rule and never rewritten.
 * `.sandbox/verify_mirror.py` — compares the Fossil master repository with the git mirror,
   file list plus per-file byte digests.
+
+### Build the Windows executable
+
+```bat
+.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.venv\Scripts\python.exe packaging\build.py
+node .sandbox\uitest/frozen_smoke.mjs
+```
+
+This produces `dist\FossilGUI.exe` and `dist\FossilGUI.exe.sha256`. The PyInstaller one-file,
+windowed configuration is `packaging\fossil_gui.spec`; UI assets, fossil, the project license and
+third-party dependency licenses are embedded. Before publishing, run the executable outside the
+source tree and verify repository creation, committing and settings persistence.
 
 The real-window suite relies on pywebview's `webview.settings['REMOTE_DEBUGGING_PORT']`; the
 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` environment variable alone does not work here, because
@@ -247,13 +288,16 @@ web/                          frontend: index.html + css/app.css + js/ (no frame
 tools/fossil.exe              bundled Fossil 2.28 (official build)
 tools/COPYRIGHT.fossil.txt    provenance, hashes and the upstream BSD-2-Clause text
 demo/build_demo_repo.py       demo repository generator
+docs/screenshots/             README screenshots from the real window (paths blurred)
+packaging/                    PyInstaller config, icon, build script and dependency licenses
+requirements-build.txt        packaging dependencies
 .sandbox/                     regression suites, layout audit, cleanup script
 .fossil-settings/             ignore rules for the Fossil master repository
 ```
 
 ## Versioning and repository policy
 
-Versions follow semver; the current release is 0.1.0.
+Versions follow semver; the current release is 0.1.1.
 
 **The authoritative history of this project is kept in Fossil** (a single `*.fossil` file stored
 alongside the source, not committed). The git repository on GitHub is a release mirror, so the
@@ -268,11 +312,12 @@ git history may be a squashed snapshot of a release; use Fossil for the complete
 | pythonnet etc. | pywebview's transitive dependencies on Windows, installed by pip | MIT and other permissive licenses |
 | Microsoft Edge WebView2 Runtime | rendering engine | system component, distributed by Microsoft |
 
-Neither `pywebview` nor its dependencies are redistributed inside this repository; users get
-them through `pip install -r requirements.txt` into their own `.venv`. The list above exists to
-show that the licenses are compatible with MIT, and to record that the bundled `fossil.exe`
-keeps its full upstream copyright notice in `tools/COPYRIGHT.fossil.txt`, as BSD-2-Clause
-requires.
+The runtime dependencies are not redistributed inside the source repository; users get them
+through `pip install -r requirements.txt` into their own `.venv`. The Windows executable bundles
+them under their respective licenses, with the license texts in `packaging/licenses/` and embedded
+in the exe. The list above shows that the licenses are compatible with MIT, and records that the
+bundled `fossil.exe` keeps its full upstream copyright notice in `tools/COPYRIGHT.fossil.txt`, as
+BSD-2-Clause requires.
 
 Provenance for the bundled binary — official download URL, SHA256 of the archive and of the exe,
 and the date they were compared — plus the verbatim upstream license are in

@@ -3,6 +3,20 @@
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.1.1 - 2026-12-02
+
+Windows 可执行版与项目首页配图。 / Windows executable and homepage screenshots.
+
+### 新增 / Added
+
+- **Windows 可执行文件**：PyInstaller 单文件窗口模式，内置 Python 运行库、界面资源、
+  Fossil 2.28 与第三方依赖许可；用户不需要安装 Python 或执行 pip。
+- **冻结版独立设置目录**：偏好与最近打开列表改存 `%APPDATA%\FossilGUI\state.json`，
+  不再尝试写入只读的临时解包目录。
+- **首页截图**：中英文 README 加入仓库首页、状态与差异、新建仓库、时间线四张真实窗口截图，
+  本机绝对路径已模糊处理。
+- **可复现打包**：`packaging/build.py` 与 `packaging/fossil_gui.spec`，构建后生成 exe 与 SHA256 摘要。
+
 ## 0.1.0 - 2026-11-29
 
 首次公开。 / First public release.

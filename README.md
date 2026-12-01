@@ -2,7 +2,7 @@
 
 **把 Fossil SCM 装进一个窗口里用——提交、分支、合并、打标签、看历史 diff、解决冲突，全程不碰命令行。**
 
-MIT Licensed | Windows 10 / 11 | Python 3.10+ | 内置 Fossil 2.28
+MIT Licensed | Windows 10 / 11 | 免安装 exe 或 Python 3.10+ 源码运行 | 内置 Fossil 2.28
 
 [English README](README.en.md) · [更新记录](CHANGELOG.md)
 
@@ -23,7 +23,30 @@ HTML/CSS/JS（无框架、无 CDN、无构建步骤）。写操作全部交给 `
 时间线、分支图这类只读数据则用 Python 自带的 `sqlite3` 以只读方式直接打开
 `.fossil`（SQLite 文件）读取。
 
+## 界面一览
+
+<p align="center">
+  <img src="docs/screenshots/welcome.png" width="49%" alt="Fossil GUI 仓库首页">
+  <img src="docs/screenshots/status.png" width="49%" alt="状态页与并排差异预览">
+</p>
+<p align="center">
+  <img src="docs/screenshots/new-repository.png" width="49%" alt="新建 Fossil 仓库对话框">
+  <img src="docs/screenshots/timeline.png" width="49%" alt="时间线与分支图">
+</p>
+
+截图来自真实 WebView2 窗口；其中本机绝对路径已做模糊处理。
+
 ## 快速开始
+
+### Windows 可执行版（不用安装 Python）
+
+1. 打开 [Releases 页面](https://github.com/Buggist/fossil-gui/releases)，下载 `FossilGUI.exe`；
+2. 双击运行。程序已内置 Python 运行库、界面资源与 Fossil 2.28，不需要安装依赖。
+
+exe 未做商业代码签名，Windows SmartScreen 首次可能提示“未知发布者”。确认文件来自本仓库后，
+可选择“仍要运行”。程序需要系统已安装 Microsoft Edge WebView2 Runtime（Win11 自带，Win10 一般随 Edge 安装）。
+
+### 从源码运行
 
 1. 克隆或下载本仓库到任意目录（路径里有中文、空格、`#` 都没问题）；
 2. **双击 `启动.bat`**；
@@ -54,7 +77,7 @@ python -m venv .venv
 | 项目 | 要求 |
 | --- | --- |
 | 操作系统 | Windows 10 / 11（64 位）。macOS / Linux 见下方说明 |
-| Python | 3.10 及以上（代码用了新式类型标注） |
+| Python | 可执行版不需要；从源码运行需要 3.10 及以上（代码用了新式类型标注） |
 | WebView2 运行时 | Win11 自带；Win10 一般随 Edge 已装，缺失时见「常见问题」 |
 | 第三方包 | 直接依赖只有 `pywebview` 一个（Windows 上 pip 会顺带装它的传递依赖 pythonnet 等），见 `requirements.txt` |
 | Fossil | 已内置 `tools/fossil.exe`（2.28 官方构建），无需另外安装 |
@@ -153,8 +176,8 @@ macOS / Linux 也能跑：界面与后端是跨平台的，但内置的二进制
 * 隐藏分支（`branch hide`）不出现在分支列表里；被 `closed` 标记的分支会显示为已关闭。
 * 改写历史只做了 fossil 本身支持的 amend（改最近一次提交的说明），没有 rebase 之类的功能；
   「撤销上次」用的是 fossil 的 undo 机制，只在本地有效。
-* 界面偏好与最近打开列表存在 `.fossilgui/state.json`，**含本机绝对路径**，
-  因此不入库；删掉它即可彻底重置界面状态。
+* 界面偏好与最近打开列表：源码运行存在项目目录的 `.fossilgui/state.json`；Windows 可执行版存在
+  `%APPDATA%\FossilGUI\state.json`。两者都**含本机绝对路径**，因此不入库；删掉即可彻底重置界面状态。
 
 ## 常见问题
 
@@ -173,7 +196,8 @@ macOS / Linux 也能跑：界面与后端是跨平台的，但内置的二进制
 点一次刷新（`F5`）。只读连接读取的是仓库当前快照，外部程序改动仓库后需要刷新才会重读。
 
 **想彻底重置界面状态**
-退出程序后删除 `.fossilgui\state.json`（里面只有最近打开列表和界面偏好，不含仓库数据）。
+源码运行：退出程序后删除 `.fossilgui\state.json`。Windows 可执行版：退出程序后删除
+`%APPDATA%\FossilGUI\state.json`。里面只有最近打开列表和界面偏好，不含仓库数据。
 
 ## 开发与自测
 
@@ -194,6 +218,7 @@ node visual.mjs && node window_e2e.mjs && node layout_audit.mjs
 | `layout_audit.mjs` | 三种窗口宽度下的横向溢出审计 | Node.js 18+、Chromium |
 | `final_smoke.mjs` | 按交付状态启动真实窗口，量关键容器几何 | 同上 |
 | `test_bat.py` | 实测 `启动.bat` 的首次运行分支（建环境 + 装依赖 + 起窗口，中文不乱码） | 无 |
+| `frozen_smoke.mjs` | 在源码目录外启动 `dist/FossilGUI.exe`，验证建库、纳管、提交、APPDATA 设置与重启持久化 | Node.js 18+、Chromium、已构建 exe |
 
 无头浏览器类脚本需要一份 Chromium：程序会自动找 Playwright 的浏览器缓存目录
 （按当前用户与平台推导，仓库里不写死任何本机路径），也可以直接用环境变量指定：
@@ -207,6 +232,18 @@ set FGUI_CHROME=C:\path\to\chrome.exe
 * `.sandbox/normalize_eol.py`：把入库文本统一成 LF——fossil 2.28 提交时会拒绝 CRLF 文本，
   而 Windows 编辑器很容易存成 CRLF。`tools/` 下的二进制与 `启动.bat` 按规则跳过，不会被改写。
 * `.sandbox/verify_mirror.py`：逐文件比对 Fossil 主仓库与 git 镜像的文件清单和字节摘要。
+
+### 构建 Windows 可执行版
+
+```bat
+.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.venv\Scripts\python.exe packaging\build.py
+node .sandbox\uitest\frozen_smoke.mjs
+```
+
+产物是 `dist\FossilGUI.exe` 与 `dist\FossilGUI.exe.sha256`。打包配置在
+`packaging\fossil_gui.spec`，采用 PyInstaller 单文件窗口模式；界面、fossil、项目许可和
+第三方依赖许可都嵌在 exe 内。正式发布前应在源码目录之外启动产物，验证新建仓库、提交与设置持久化。
 
 真实窗口套件用的是 pywebview 的设置项 `webview.settings['REMOTE_DEBUGGING_PORT']`：
 单靠 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 环境变量在这里不生效，因为 pywebview 总会给
@@ -236,13 +273,16 @@ web/                          前端：index.html + css/app.css + js/（无框�
 tools/fossil.exe              内置 Fossil 2.28（官方构建，来源与摘要见 tools/COPYRIGHT.fossil.txt）
 tools/COPYRIGHT.fossil.txt    内置二进制的来源核验与上游 BSD-2-Clause 原文
 demo/build_demo_repo.py       演示仓库生成器
+docs/screenshots/             README 使用的真实窗口截图（路径已模糊）
+packaging/                    PyInstaller 配置、图标、构建脚本与第三方许可
+requirements-build.txt        打包工具依赖
 .sandbox/                     回归测试、布局审计与收尾脚本
 .fossil-settings/             Fossil 主仓库的忽略规则
 ```
 
 ## 版本与仓库说明
 
-版本遵循[语义化版本](https://semver.org/lang/zh-CN/)，当前 0.1.0。
+版本遵循[语义化版本](https://semver.org/lang/zh-CN/)，当前 0.1.1。
 
 本项目的**版本历史以 Fossil 为主仓库**维护（`*.fossil` 单文件，随源码放在一起，
 不入库）；GitHub 上的 git 仓库是发布镜像。所以你在 git 侧看到的可能是打包好的
@@ -257,8 +297,9 @@ demo/build_demo_repo.py       演示仓库生成器
 | pythonnet 等 | pywebview 在 Windows 上的传递依赖，由 pip 自动安装 | MIT 等宽松许可 |
 | Microsoft Edge WebView2 Runtime | 渲染引擎 | 系统组件，由微软分发 |
 
-`pywebview` 与 `pythonnet` 都**不随本仓库分发**，由 `pip install -r requirements.txt`
-在用户自己的 `.venv` 里取得；上面列出只是为了说明来源与许可兼容性——
+`pywebview` 与 `pythonnet` 等运行依赖**不随源码仓库分发**，由 `pip install -r requirements.txt`
+在用户自己的 `.venv` 里取得；Windows 可执行文件则按各自许可把它们打包在内，许可原文位于
+`packaging/licenses/`，并嵌入 exe。上面列出只是为了说明来源与许可兼容性——
 BSD-2 / BSD-3 / MIT 都能与本协议（MIT）共存，内置的 `fossil.exe` 则按其上游要求
 在 `tools/COPYRIGHT.fossil.txt` 中保留了完整版权声明与许可原文。
 

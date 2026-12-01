@@ -10,11 +10,12 @@
     main       窗口启动
 """
 
+import sys
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 APP_NAME = "Fossil 版本管理"
 
-#: 本工具根目录（包含 tools/、web/、.fossilgui/）
-APP_ROOT = Path(__file__).resolve().parent.parent
+#: 只读资源根目录；PyInstaller 单文件版运行时位于临时解包目录。
+APP_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 

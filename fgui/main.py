@@ -79,6 +79,8 @@ def build_window(api: FossilApi) -> webview.Window:
 
 def main() -> int:
     debug = bool(os.environ.get("FGUI_DEBUG"))
+    if os.environ.get("FGUI_CDP_PORT"):
+        webview.settings["REMOTE_DEBUGGING_PORT"] = int(os.environ["FGUI_CDP_PORT"])
     api = FossilApi(Workspace())
     if not WEB_DIR.is_dir():
         sys.stderr.write(f"找不到界面目录：{WEB_DIR}\n")
